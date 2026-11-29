@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101916">
   <title>CUBE RECORDS / ルービックキューブ記録管理</title>
   <link rel="stylesheet" href="style.css?v=20261129-1">
-  <script type="module" src="app.js?v=20261129-1"></script>
+  <script type="module" src="app.js?v=20261129-2"></script>
 </head>
 <body>
   <main>
@@ -47,6 +47,16 @@
       <h2>自己ベスト更新の履歴</h2>
       <ol id="pb-list" class="pb-list"></ol>
       <p id="pb-empty" class="note">まだ記録がありません。</p>
+    </section>
+
+    <section class="panel" aria-label="読み込み">
+      <h2>記録の読み込み</h2>
+      <p class="note">タイマーで書き出したバックアップファイル（JSON）を読み込むと、記録がここに取り込まれます。同じ記録は重複しません。</p>
+      <div class="export-row">
+        <button id="import-btn" type="button" class="export-btn">バックアップを読み込む</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="import-note" class="note"></p>
     </section>
 
     <section class="panel" aria-label="出力">
