@@ -39,3 +39,36 @@ export function deleteRecord(storage, mode, id) {
     return false;
   }
 }
+
+// --- タイマーのバックアップファイル（JSON）の読み込み ---
+// 形式: {app:'cube-timer', version:1, exportedAt, solve:[...], cross:[...]}
+export function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return null; }
+  if (!data || typeof data !== 'object' || !Array.isArray(data.solve) || !Array.isArray(data.cross)) return null;
+  return { solve: sanitizeRecords(data.solve), cross: sanitizeRecords(data.cross) };
+}
+
+// IDで重複を除いて合体し、新しい順に並べる（既存側を優先）
+export function mergeRecords(existing, incoming) {
+  const seen = new Set(existing.map(r => r.id));
+  const merged = [...existing];
+  for (const r of incoming) {
+    if (!seen.has(r.id)) { seen.add(r.id); merged.push(r); }
+  }
+  return merged.sort((a, b) => b.date - a.date);
+}
+
+// バックアップを保存場所へ取り込む。戻り値は取り込み後の両モード分（mode付き・新しい順）
+export function importBackup(storage, backup) {
+  const solve = mergeRecords(loadModeRecords(storage, 'solve'), backup.solve);
+  const cross = mergeRecords(loadModeRecords(storage, 'cross'), backup.cross);
+  try {
+    storage.setItem(keyForMode('solve'), JSON.stringify(solve));
+    storage.setItem(keyForMode('cross'), JSON.stringify(cross));
+  } catch { /* 保存できない環境でも、画面表示用に取り込み結果は返す */ }
+  return [
+    ...solve.map(r => ({ ...r, mode: 'solve' })),
+    ...cross.map(r => ({ ...r, mode: 'cross' })),
+  ].sort((a, b) => b.date - a.date);
+}
