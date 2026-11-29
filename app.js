@@ -1,4 +1,4 @@
-import { loadAllRecords, deleteRecord } from './store.js?v=20261129-1';
+import { loadAllRecords, deleteRecord, parseBackup, importBackup } from './store.js?v=20261129-2';
 import { formatTime, meanMs, bestMs, worstMs, aoN, pbProgression, lastNChronological } from './stats.js?v=20261129-1';
 import { buildXlsx, buildCsv } from './xlsx.js?v=20261129-1';
 
@@ -154,6 +154,22 @@ function stamp() {
   const d = new Date();
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 }
+$('import-btn').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async () => {
+  const file = $('import-file').files[0];
+  $('import-file').value = '';
+  if (!file) return;
+  const backup = parseBackup(await file.text());
+  if (!backup) {
+    $('import-note').textContent = '読み込めませんでした。タイマーで書き出したバックアップファイル（JSON）を選んでください。';
+    return;
+  }
+  const before = allRecords.length;
+  allRecords = importBackup(localStorage, backup);
+  render();
+  $('import-note').textContent = `読み込みました（記録は合計 ${allRecords.length} 件、新しく増えたのは ${allRecords.length - before} 件です）。`;
+});
+
 $('export-xlsx').addEventListener('click', () => {
   const records = filtered();
   if (!records.length) { alert('出力できる記録がありません。'); return; }
